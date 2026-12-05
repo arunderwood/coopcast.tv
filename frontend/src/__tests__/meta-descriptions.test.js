@@ -66,7 +66,7 @@ describe('Meta Descriptions', () => {
       const metaDescription = queryMeta('meta[name="description"]');
 
       expect(metaDescription?.getAttribute('content')).toBe(
-        "Watch our live chicken coop stream 24/7. Meet our flock and explore their family tree."
+        "The chicken coop live stream is on break while a new coop is built. Meet our flock and explore their family tree."
       );
     });
   });

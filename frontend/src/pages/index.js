@@ -1,26 +1,8 @@
 import Layout from "../components/layout"
 
 import * as React from "react"
-import { useState, useEffect } from "react"
 
 const IndexPage = () => {
-  const [isClient, setIsClient] = useState(false)
-  const [YouTube, setYouTube] = useState(null)
-
-  useEffect(() => {
-    setIsClient(true)
-    // Dynamically import react-youtube only on client-side
-    import("react-youtube").then((module) => {
-      setYouTube(() => module.default)
-    })
-  }, [])
-
-  const videoOptions = {
-    playerVars: {
-      autoplay: 1,
-    },
-  }
-
   return (<Layout>
     <main className="page">
       <h1 className="heading">
@@ -29,13 +11,14 @@ const IndexPage = () => {
         <span className="heading-accent">🐔🐔🐔🐔🐔🐔</span>
       </h1>
       <div className="video-container">
-        {isClient && YouTube && (
-          <YouTube
-            videoId="PXe3D684sUA"
-            opts={videoOptions}
-            className="video"
-          />
-        )}
+        <div className="stream-placeholder">
+          <span className="stream-placeholder-icon" aria-hidden="true">📺</span>
+          <p className="stream-placeholder-title">Stream offline</p>
+          <p className="stream-placeholder-text">
+            The live coop cam is taking a break while we build a new coop.
+            The stream may return once the flock moves in. 🛠️🐣
+          </p>
+        </div>
       </div>
     </main>
   </Layout>
@@ -51,7 +34,7 @@ export function Head() {
   return (
     <>
       <title>CoopCast.tv</title>
-      <meta name="description" content="Watch our live chicken coop stream 24/7. Meet our flock and explore their family tree." />
+      <meta name="description" content="The chicken coop live stream is on break while a new coop is built. Meet our flock and explore their family tree." />
       <link rel="icon" href={emojiFavicon} />
     </>
   )

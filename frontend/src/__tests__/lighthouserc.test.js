@@ -29,22 +29,12 @@ describe('Lighthouse CI Configuration', () => {
   });
 
   describe('Collect Configuration', () => {
-    it('should use LHCI_URL environment variable for URLs', () => {
-      expect(config.ci.collect.url).toBeInstanceOf(Array);
-      expect(config.ci.collect.url).toHaveLength(2);
-
-      // Check that URLs use LHCI_URL placeholder (avoiding template literal syntax)
-      expect(config.ci.collect.url[0]).toMatch(/^\$\{LHCI_URL\}$/);
-      expect(config.ci.collect.url[1]).toMatch(/^\$\{LHCI_URL\}\/family-tree$/);
-    });
-
-    it('should test both homepage and family-tree page', () => {
-      // Verify one URL is for homepage, one is for family-tree
-      const hasHomepage = config.ci.collect.url.some(url => url.match(/^\$\{LHCI_URL\}$/));
-      const hasFamilyTree = config.ci.collect.url.some(url => url.includes('/family-tree'));
-
-      expect(hasHomepage).toBe(true);
-      expect(hasFamilyTree).toBe(true);
+    it('should not hardcode URLs', () => {
+      // URLs are caller-provided: the CI workflow passes the deployment URL
+      // via --collect.url flags, and `npm run lhci` points at the local
+      // static build. lhci does not substitute env vars in JSON configs,
+      // so a ${LHCI_URL} placeholder here would be collected literally.
+      expect(config.ci.collect.url).toBeUndefined();
     });
 
     it('should run 3 times for reliable results', () => {
@@ -61,10 +51,6 @@ describe('Lighthouse CI Configuration', () => {
       expect(config.ci.collect.settings.chromeFlags).toContain('--no-sandbox');
     });
 
-    it('should specify output directory', () => {
-      expect(config.ci.collect).toHaveProperty('outputDir');
-      expect(config.ci.collect.outputDir).toBe('.lighthouseci');
-    });
   });
 
   describe('Category Score Assertions', () => {
@@ -141,6 +127,16 @@ describe('Lighthouse CI Configuration', () => {
       expect(assertions).toHaveProperty('meta-viewport');
       expect(assertions['meta-viewport'][0]).toBe('error');
       expect(assertions['meta-viewport'][1]).toHaveProperty('minScore', 1);
+
+      // Tap target size (Lighthouse's tap-target audit in 12+)
+      expect(assertions).toHaveProperty('target-size');
+      expect(assertions['target-size'][0]).toBe('error');
+      expect(assertions['target-size'][1]).toHaveProperty('minScore', 1);
+
+      // Exactly one <main> landmark per page (screen-reader navigation)
+      expect(assertions).toHaveProperty('landmark-one-main');
+      expect(assertions['landmark-one-main'][0]).toBe('error');
+      expect(assertions['landmark-one-main'][1]).toHaveProperty('minScore', 1);
     });
 
     it('should not have meta-description assertion (known LHCI bug)', () => {
@@ -157,9 +153,9 @@ describe('Lighthouse CI Configuration', () => {
       expect(assertions).not.toHaveProperty('font-size');
     });
 
-    it('should not test tap-targets (known limitation)', () => {
-      // Tap targets currently fail on some elements, but this is a known limitation
-      // of the family tree SVG interaction. We test this manually with mobile-ux-tester.
+    it('should not reference the tap-targets audit', () => {
+      // tap-targets does not exist in Lighthouse 12+; target-size is the
+      // audit that covers tap target sizing.
       const assertions = config.ci.assert.assertions;
       expect(assertions).not.toHaveProperty('tap-targets');
     });
@@ -170,24 +166,16 @@ describe('Lighthouse CI Configuration', () => {
       expect(config.ci.upload.target).toBe('filesystem');
     });
 
+    it('should dump reports into .lighthouseci', () => {
+      // The workflow uploads this directory as the artifact and the PR
+      // comment step reads manifest.json from it; without outputDir the
+      // filesystem target dumps into the working directory.
+      expect(config.ci.upload.outputDir).toBe('.lighthouseci');
+    });
+
     it('should have GitHub status context suffix', () => {
       expect(config.ci.upload).toHaveProperty('githubStatusContextSuffix');
       expect(config.ci.upload.githubStatusContextSuffix).toBe('/mobile');
-    });
-  });
-
-  describe('Environment Variable Usage', () => {
-    it('should use correct Lighthouse CI env var syntax', () => {
-      // Lighthouse CI requires ${LHCI_*} prefix for environment variables
-      const urls = config.ci.collect.url;
-
-      urls.forEach(url => {
-        if (url.includes('LHCI_URL')) {
-          expect(url).toMatch(/\$\{LHCI_URL\}/);
-          expect(url).not.toMatch(/\$PREVIEW_URL/); // Old incorrect var
-          expect(url).not.toMatch(/%PREVIEW_URL%/);  // Wrong syntax
-        }
-      });
     });
   });
 });

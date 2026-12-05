@@ -60,10 +60,10 @@ coopcast.tv/
 
 ### Prerequisites
 
-**Node.js Version:** Node.js 22.x (LTS) is required
+**Node.js Version:** Node.js 26.x (LTS) is required
 - Managed via `.tool-versions` file in `frontend/` directory
 - Install with: `asdf install` (from `frontend/` directory)
-- Verify with: `node --version` (should show v22.x.x)
+- Verify with: `node --version` (should show v26.x.x)
 
 ### Commands
 

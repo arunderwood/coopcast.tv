@@ -68,7 +68,7 @@ export default function Layout({ children }) {
                     ))}
                 </div>
             </nav>
-            <div>{children}</div>
+            <main>{children}</main>
         </div>
     )
 }

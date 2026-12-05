@@ -1,10 +1,6 @@
 {
   "ci": {
     "collect": {
-      "url": [
-        "${LHCI_URL}",
-        "${LHCI_URL}/family-tree"
-      ],
       "numberOfRuns": 3,
       "settings": {
         "formFactor": "mobile",
@@ -16,8 +12,7 @@
           "disabled": false
         },
         "chromeFlags": ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"]
-      },
-      "outputDir": ".lighthouseci"
+      }
     },
     "assert": {
       "assertions": {
@@ -25,6 +20,8 @@
         "categories:accessibility": ["error", {"minScore": 0.9}],
         "html-has-lang": ["error", {"minScore": 1}],
         "meta-viewport": ["error", {"minScore": 1}],
+        "target-size": ["error", {"minScore": 1}],
+        "landmark-one-main": ["error", {"minScore": 1}],
         "largest-contentful-paint": ["warn", {"maxNumericValue": 2500}],
         "cumulative-layout-shift": ["warn", {"maxNumericValue": 0.1}],
         "total-blocking-time": ["warn", {"maxNumericValue": 300}]
@@ -32,6 +29,7 @@
     },
     "upload": {
       "target": "filesystem",
+      "outputDir": ".lighthouseci",
       "githubStatusContextSuffix": "/mobile"
     }
   }

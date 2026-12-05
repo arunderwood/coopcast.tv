@@ -10,6 +10,7 @@ jobs:
   lighthouse:
     name: Lighthouse Mobile Testing
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       pull-requests: write
@@ -34,10 +35,10 @@ jobs:
         id: url
         run: |
           if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            echo "url=https://coopcast.tv" >> $GITHUB_OUTPUT
+            echo "url=https://coopcast.tv" >> "$GITHUB_OUTPUT"
             echo "Testing production site: https://coopcast.tv"
           else
-            echo "url=preview" >> $GITHUB_OUTPUT
+            echo "url=preview" >> "$GITHUB_OUTPUT"
             echo "Will wait for Cloudflare preview deployment"
           fi
 
@@ -89,10 +90,15 @@ jobs:
         run: |
           if [ "${{ steps.url.outputs.url }}" = "preview" ]; then
             BASE_URL="${{ steps.cloudflare.outputs.url }}"
+            # Cloudflare Pages previews send X-Robots-Tag: noindex, so the
+            # is-crawlable audit can never pass there and would cap the SEO
+            # score. Production runs keep the audit.
+            EXTRA_FLAGS="--collect.settings.skipAudits=is-crawlable"
           else
             BASE_URL="${{ steps.url.outputs.url }}"
+            EXTRA_FLAGS=""
           fi
-          npx lhci autorun --config=./lighthouserc.json \
+          npx lhci autorun --config=./lighthouserc.json $EXTRA_FLAGS \
             --collect.url="$BASE_URL" \
             --collect.url="$BASE_URL/family-tree"
         env:
@@ -105,7 +111,10 @@ jobs:
           name: lighthouse-reports
           path: frontend/.lighthouseci/
           retention-days: 30
-          if-no-files-found: warn
+          # .lighthouseci is a dotfolder; without this the action matches
+          # nothing and uploads no artifact.
+          include-hidden-files: true
+          if-no-files-found: error
 
       - name: Add PR comment with results
         uses: actions/github-script@v9
@@ -126,11 +135,8 @@ jobs:
 
             const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
-            // Get representative runs only (one per URL)
-            const representativeRuns = manifest.filter(entry => entry.isRepresentativeRun);
-            // Fallback: if no representative runs marked, dedupe by URL (take first of each)
-            const runsToShow = representativeRuns.length > 0 ? representativeRuns :
-              [...new Map(manifest.map(e => [new URL(JSON.parse(fs.readFileSync(e.jsonPath, 'utf8')).finalUrl).pathname, e])).values()];
+            // One entry per URL: lhci marks the median run as representative
+            const runsToShow = manifest.filter(entry => entry.isRepresentativeRun);
 
             const formatScore = (score) => {
               if (score === null || score === undefined) return 'N/A';
@@ -159,8 +165,9 @@ jobs:
               const url = new URL(lhr.finalUrl).pathname || '/';
               const audits = lhr.audits;
 
+              // target-size is Lighthouse's tap-target audit (12+)
               const checks = [
-                { name: 'Tap Targets', key: 'tap-targets', pass: audits['tap-targets']?.score === 1 },
+                { name: 'Tap Target Size', key: 'target-size', pass: audits['target-size']?.score === 1 },
                 { name: 'Viewport', key: 'meta-viewport', pass: audits['meta-viewport']?.score === 1 }
               ];
 

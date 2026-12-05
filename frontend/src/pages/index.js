@@ -4,7 +4,7 @@ import * as React from "react"
 
 const IndexPage = () => {
   return (<Layout>
-    <main className="page">
+    <div className="page">
       <h1 className="heading">
         CoopCast.tv
         <br />
@@ -20,7 +20,7 @@ const IndexPage = () => {
           </p>
         </div>
       </div>
-    </main>
+    </div>
   </Layout>
   )
 }

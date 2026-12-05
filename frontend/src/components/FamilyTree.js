@@ -330,9 +330,10 @@ function generateConnectionPath(source, target, type, metadata = {}) {
 const FamilyNode = ({ chicken, style, generation }) => {
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
-  // Get generation-based border color
+  // Get generation-based border color; rehomed chickens are no longer in the
+  // flock, so they get the muted shade like deceased ones.
   const genLevel = generation !== undefined ? Math.min(generation, 4) : 0;
-  const borderColor = chicken.isDeceased
+  const borderColor = chicken.isDeceased || chicken.isRehomed
     ? GENERATION_COLORS[genLevel].deceased
     : GENERATION_COLORS[genLevel].living;
 
@@ -348,6 +349,9 @@ const FamilyNode = ({ chicken, style, generation }) => {
 
   const deceased = chicken.isDeceased ? '🪦' : '';
   const deathInfo = chicken.deathDate ? ` (${chicken.deathDate})` : '';
+
+  const rehomed = !chicken.isDeceased && chicken.isRehomed ? '🏡' : '';
+  const rehomedInfo = chicken.rehomedDate ? ` (${chicken.rehomedDate})` : '';
 
   // Breed display
   const breedDisplay = chicken.breed ? `🏆 ${chicken.breed}` : '';
@@ -366,11 +370,11 @@ const FamilyNode = ({ chicken, style, generation }) => {
   return (
     <div className="family-node" style={style}>
       <div
-        className={`family-node-content ${chicken.isDeceased ? 'deceased' : ''}`}
+        className={`family-node-content ${chicken.isDeceased ? 'deceased' : ''} ${rehomed ? 'rehomed' : ''}`}
         style={{ borderColor }}
       >
         <div className="family-node-name">
-          {deceased} {chicken.fullName} {deceased}
+          {deceased}{rehomed} {chicken.fullName} {rehomed}{deceased}
         </div>
         <div className="family-node-gender">
           {genderEmoji} {genderText}
@@ -386,6 +390,11 @@ const FamilyNode = ({ chicken, style, generation }) => {
         {chicken.isDeceased && (
           <div className="family-node-death">
             {deceased} {deathInfo}
+          </div>
+        )}
+        {rehomed && (
+          <div className="family-node-rehomed">
+            {rehomed} Rehomed{rehomedInfo}
           </div>
         )}
         {notesDisplay && (

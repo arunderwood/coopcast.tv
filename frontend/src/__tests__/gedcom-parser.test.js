@@ -37,8 +37,8 @@ describe('GEDCOM Parser - Sample File Tests', () => {
     // Convert to array if it's an iterator
     const individualArray = Array.isArray(individuals) ? individuals : Array.from(individuals);
     expect(individualArray.length).toBeGreaterThan(0);
-    // Sample file has exactly 4 individuals
-    expect(individualArray.length).toBe(4);
+    // Sample file has exactly 5 individuals
+    expect(individualArray.length).toBe(5);
   });
 
   test('should extract families from GEDCOM', () => {
@@ -100,6 +100,37 @@ describe('GEDCOM Parser - Sample File Tests', () => {
     const deathTag = nugget.children.find(c => c.tag === 'DEAT');
     expect(deathTag).toBeDefined();
   });
+
+  test('should parse rehomed individual correctly', () => {
+    const individuals = gedcomData.getIndividualRecord();
+    const individualArray = Array.isArray(individuals) ? individuals : Array.from(individuals);
+
+    // Clover is rehomed
+    const clover = individualArray.find(i => i.pointer === '@I5@');
+    expect(clover).toBeDefined();
+    expect(clover.children).toBeDefined();
+
+    const rehomedTag = clover.children.find(c => c.tag === '_REHOMED');
+    expect(rehomedTag).toBeDefined();
+
+    const dateTag = rehomedTag.children.find(c => c.tag === 'DATE');
+    expect(dateTag).toBeDefined();
+    expect(dateTag.value).toBe('2023');
+  });
+
+  test('should count rehomed separately from flock and deceased', () => {
+    const individuals = gedcomData.getIndividualRecord();
+    const families = gedcomData.getFamilyRecord();
+    const result = validateGedcom(
+      Array.isArray(individuals) ? individuals : Array.from(individuals),
+      Array.isArray(families) ? families : Array.from(families)
+    );
+
+    expect(result.stats.individuals).toBe(5);
+    expect(result.stats.inFlock).toBe(3);
+    expect(result.stats.deceased).toBe(1);
+    expect(result.stats.rehomed).toBe(1);
+  });
 });
 
 describe('GEDCOM Parser - Real chickens.ged Validation', () => {
@@ -157,6 +188,10 @@ describe('GEDCOM Parser - Real chickens.ged Validation', () => {
     // Should have statistics
     expect(result.stats.individuals).toBeGreaterThan(0);
     expect(result.stats.families).toBeGreaterThan(0);
-    expect(result.stats.living).toBeGreaterThan(0);
+    expect(result.stats.inFlock).toBeGreaterThan(0);
+
+    // Every chicken lands in exactly one status bucket
+    expect(result.stats.inFlock + result.stats.deceased + result.stats.rehomed)
+      .toBe(result.stats.individuals);
   });
 });

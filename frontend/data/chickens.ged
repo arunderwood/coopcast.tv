@@ -34,6 +34,8 @@
 1 SEX M
 1 BIRT
 2 DATE 3 MAY 2023
+1 _REHOMED
+2 DATE 2023
 1 NOTE Rehomed in 2023 due to aggressive behavior.
 0 @I4@ INDI
 1 NAME Blackie
@@ -92,6 +94,8 @@
 1 SEX M
 1 BIRT
 2 DATE SEP 2024
+1 _REHOMED
+2 DATE 2024
 1 NOTE Rehomed in late 2024.
 1 FAMC @F1@
 0 @I11@ INDI

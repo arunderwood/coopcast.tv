@@ -43,6 +43,8 @@ export const query = graphql`
         birthDate
         deathDate
         isDeceased
+        isRehomed
+        rehomedDate
         breed
         notes
         parentFamilyId

@@ -100,6 +100,21 @@ For major restructuring, use genealogy software:
 2 DATE 15 DEC 2024
 ```
 
+### Mark as Rehomed
+
+For a chicken that left the flock alive (given away, sold) and whose current
+status is unknown. The DATE subfield is optional:
+
+```gedcom
+1 _REHOMED
+2 DATE 2023
+```
+
+A rehomed chicken is counted separately from both "in the flock" and
+"deceased" — never add a DEAT record for it unless its death is actually known.
+Keep the human-readable story (why it was rehomed, where it went) in the NOTE
+field as usual.
+
 ## Field Reference
 
 ### Required Fields
@@ -109,6 +124,7 @@ For major restructuring, use genealogy software:
 ### Optional Fields
 - **BIRT**: Birth event with DATE subfield
 - **DEAT**: Death event with DATE subfield (auto-displays 🪦 in tree)
+- **_REHOMED**: Custom tag for chickens that left the flock alive, with optional DATE subfield (auto-displays 🏡 in tree)
 - **_BREED**: Custom tag for chicken breed (e.g., "Blue Cochin", "Silkie")
 - **NOTE**: Human-readable notes (displayed in tree with 📝 emoji)
 - **FAMC**: Family As Child - links to parent family @F##@
@@ -128,6 +144,7 @@ The family tree at `/family-tree` displays:
 - **🏆 Breed** information (from `_BREED` tag)
 - **🎂 Birth dates** with emoji
 - **🪦 Deceased markers** with death dates
+- **🏡 Rehomed markers** with rehoming dates (from `_REHOMED` tag)
 - **📝 Notes** in italics (truncated on mobile: 40 chars, desktop: 80 chars)
 
 The tree is:
@@ -150,6 +167,8 @@ type Chicken {
   birthDate: String
   deathDate: String
   isDeceased: Boolean!
+  isRehomed: Boolean!        # From _REHOMED custom tag
+  rehomedDate: String        # From _REHOMED's DATE subfield
   breed: String              # From _BREED custom tag
   notes: [String!]!
   parentFamilyId: String
@@ -193,7 +212,7 @@ The script checks:
 - GEDCOM syntax validity
 - Cross-reference integrity (all @ID@ references exist)
 - Family relationship consistency
-- Statistics (total chickens, living, deceased, families)
+- Statistics (total chickens, in the flock, deceased, rehomed, families)
 
 ## Important Rules
 

@@ -104,6 +104,21 @@ When marking a chicken as deceased:
 4. **Optionally update NOTE** with memorial information
 5. **Validate** and **report** the updated record
 
+### 4b. Mark Chicken as Rehomed
+For a chicken that left the flock alive (given away, sold) and whose current
+status is unknown:
+1. **Find the chicken** in the GEDCOM file
+2. **Ask for the rehoming date** if known (year is fine, format: "YYYY")
+3. **Add _REHOMED record** after the BIRT record (DATE subfield optional):
+```
+1 _REHOMED
+2 DATE 2023
+```
+4. **Do NOT add a DEAT record** — a rehomed chicken is not deceased; its status
+   is unknown and it is counted separately from both the flock and the deceased
+5. **Optionally update NOTE** with the human-readable story (why rehomed, where it went)
+6. **Validate** and **report** the updated record
+
 ### 5. List Chickens
 When listing chickens:
 1. **Parse the GEDCOM** file using the validation script or by reading directly
@@ -111,14 +126,14 @@ When listing chickens:
 3. **Display formatted information**:
    - ID, Name, Gender, Birth Date, Status
    - Family relationships (parents, spouse, children)
-4. **Show statistics** (total count, living, deceased, families)
+4. **Show statistics** (total count, in the flock, deceased, rehomed, families)
 
 ### 6. Validate GEDCOM File
 When validating:
 1. **Run the validation script**: `node scripts/validate-gedcom.js frontend/data/chickens.ged`
 2. **Report results**:
    - Syntax validation status
-   - Statistics (chickens, families, living, deceased)
+   - Statistics (chickens, families, in the flock, deceased, rehomed)
    - Any cross-reference errors or warnings
 3. **Suggest fixes** for any errors found
 
@@ -133,6 +148,7 @@ When validating:
 - **Line endings**: Keep consistent (the file uses \n)
 - **Character encoding**: UTF-8
 - **Breed tracking**: Use `1 _BREED <breed name>` custom tag for chicken breeds (e.g., "Blue Cochin", "Rhode Island Red")
+- **Rehomed tracking**: Use the `1 _REHOMED` custom tag (optional `2 DATE` subfield) for chickens that left the flock alive with unknown current status; never pair it with DEAT unless the death is actually known
 - **NOTE field**: Keep human-friendly! Avoid exposing GEDCOM internals like @ID@ references. Use descriptive, readable text that would make sense to anyone viewing the family tree. The tree already shows parents, mates, and siblings, so a NOTE needn't restate family relationships — save it for what the tree can't show (personality, cause of death, etc.)
 
 ### File Location

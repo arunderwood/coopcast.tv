@@ -76,6 +76,12 @@
   background-color: #f5f5f5;
 }
 
+/* Rehomed chicken nodes: no longer in the flock, status unknown */
+.family-node-content.rehomed {
+  opacity: 0.85;
+  background-color: #f5f5f5;
+}
+
 /* Node text elements */
 .family-node-name {
   font-size: 14px;
@@ -112,6 +118,12 @@
   margin-bottom: 2px;
 }
 
+.family-node-rehomed {
+  font-size: 10px;
+  color: #D97706;
+  margin-bottom: 2px;
+}
+
 .family-node-notes {
   font-size: 9px;
   color: #4B5563;
@@ -129,7 +141,8 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .family-node-breed,
   .family-node-detail,
-  .family-node-death {
+  .family-node-death,
+  .family-node-rehomed {
     font-size: 11px;
   }
 
@@ -165,7 +178,8 @@
 
   .family-node-breed,
   .family-node-detail,
-  .family-node-death {
+  .family-node-death,
+  .family-node-rehomed {
     font-size: 12px;
   }
 

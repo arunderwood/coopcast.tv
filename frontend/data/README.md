@@ -198,7 +198,7 @@ The script checks:
 ## Important Rules
 
 1. **Unique IDs**: Each `@I##@` and `@F##@` must be unique
-2. **Human-Friendly Notes**: Never put @ID@ references in NOTE fields - use chicken names instead
+2. **Human-Friendly Notes**: Never put @ID@ references in NOTE fields - use chicken names instead. The tree already renders parents, mates, and siblings, so there's no need to restate family relationships in a NOTE
 3. **Breed Tracking**: Use `1 _BREED <name>` not mixed into NOTE field
 4. **UTF-8 Encoding**: Always save files as UTF-8
 5. **File Structure**: Must start with `0 HEAD` and end with `0 TRLR`

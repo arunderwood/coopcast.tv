@@ -133,7 +133,7 @@ When validating:
 - **Line endings**: Keep consistent (the file uses \n)
 - **Character encoding**: UTF-8
 - **Breed tracking**: Use `1 _BREED <breed name>` custom tag for chicken breeds (e.g., "Blue Cochin", "Rhode Island Red")
-- **NOTE field**: Keep human-friendly! Avoid exposing GEDCOM internals like @ID@ references. Use descriptive, readable text that would make sense to anyone viewing the family tree
+- **NOTE field**: Keep human-friendly! Avoid exposing GEDCOM internals like @ID@ references. Use descriptive, readable text that would make sense to anyone viewing the family tree. The tree already shows parents, mates, and siblings, so a NOTE needn't restate family relationships — save it for what the tree can't show (personality, cause of death, etc.)
 
 ### File Location
 - GEDCOM file: `frontend/data/chickens.ged`

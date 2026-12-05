@@ -50,11 +50,23 @@
 2 DATE 15 DEC 2022
 1 NOTE Passed away peacefully.
 1 FAMC @F1@
+0 @I5@ INDI
+1 NAME Clover /Wanderwing/
+2 GIVN Clover
+2 SURN Wanderwing
+1 SEX F
+1 BIRT
+2 DATE 20 AUG 2021
+1 _REHOMED
+2 DATE 2023
+1 NOTE Rehomed to a neighboring farm in 2023.
+1 FAMC @F1@
 0 @F1@ FAM
 1 HUSB @I2@
 1 WIFE @I1@
 1 CHIL @I3@
 1 CHIL @I4@
+1 CHIL @I5@
 1 MARR
 2 DATE MAR 2020
 1 NOTE Test family with two offspring.

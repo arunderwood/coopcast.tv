@@ -8,7 +8,7 @@ The subagent should:
 1. Run the validation script: `node scripts/validate-gedcom.js frontend/data/chickens.ged`
 2. Parse and present the validation results:
    - GEDCOM syntax validation status
-   - File statistics (total chickens, living, deceased, families)
+   - File statistics (total chickens, in the flock, deceased, rehomed, families)
    - Any cross-reference errors or warnings
    - Missing or invalid ID references
 3. If errors are found:

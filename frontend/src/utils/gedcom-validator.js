@@ -19,7 +19,8 @@ function validateGedcom(individuals, families) {
     individuals: 0,
     families: 0,
     deceased: 0,
-    living: 0,
+    rehomed: 0,
+    inFlock: 0,
   };
 
   // Convert to arrays if they're iterators
@@ -29,13 +30,17 @@ function validateGedcom(individuals, families) {
   stats.individuals = individualArray.length;
   stats.families = familyArray.length;
 
-  // Count deceased vs living
+  // Count by status: rehomed chickens left the flock alive and their
+  // current status is unknown, so they belong in neither bucket.
   individualArray.forEach((individual) => {
     const deathTag = individual.children?.find(c => c.tag === 'DEAT');
+    const rehomedTag = individual.children?.find(c => c.tag === '_REHOMED');
     if (deathTag) {
       stats.deceased++;
+    } else if (rehomedTag) {
+      stats.rehomed++;
     } else {
-      stats.living++;
+      stats.inFlock++;
     }
   });
 
@@ -117,8 +122,9 @@ function formatValidationReport(result, fileName = 'GEDCOM file') {
   lines.push('');
   lines.push('📊 Statistics:');
   lines.push(`   - Total chickens: ${result.stats.individuals}`);
-  lines.push(`   - Living: ${result.stats.living} 🐔`);
+  lines.push(`   - In the flock: ${result.stats.inFlock} 🐔`);
   lines.push(`   - Deceased: ${result.stats.deceased} †`);
+  lines.push(`   - Rehomed (status unknown): ${result.stats.rehomed} 🏡`);
   lines.push(`   - Families: ${result.stats.families}`);
 
   return lines.join('\n');

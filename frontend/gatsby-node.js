@@ -77,6 +77,18 @@ function transformGedcomToFamilyTree(selection) {
     const breedNode = getChildByTag(indi, '_BREED');
     const breed = breedNode && breedNode.value ? breedNode.value : null;
 
+    // Get rehomed status (custom tag): left the flock alive, current status unknown
+    let rehomedDate = null;
+    let isRehomed = false;
+    const rehomedNode = getChildByTag(indi, '_REHOMED');
+    if (rehomedNode) {
+      isRehomed = true;
+      const rehomedDateNode = getChildByTag(rehomedNode, 'DATE');
+      if (rehomedDateNode && rehomedDateNode.value) {
+        rehomedDate = rehomedDateNode.value;
+      }
+    }
+
     // Get notes
     const notes = [];
     const noteNodes = getChildrenByTag(indi, 'NOTE');
@@ -105,6 +117,8 @@ function transformGedcomToFamilyTree(selection) {
       birthDate,
       deathDate,
       isDeceased,
+      isRehomed,
+      rehomedDate,
       breed,
       notes,
       parentFamilyId: parentFamilyId ? parentFamilyId.replace(/@/g, '') : null,
@@ -155,6 +169,8 @@ exports.createSchemaCustomization = ({ actions }) => {
       birthDate: String
       deathDate: String
       isDeceased: Boolean!
+      isRehomed: Boolean!
+      rehomedDate: String
       breed: String
       notes: [String!]!
       parentFamilyId: String

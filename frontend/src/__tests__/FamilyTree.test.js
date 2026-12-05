@@ -216,6 +216,36 @@ describe('FamilyTree Data Display', () => {
     );
     expect(container.textContent).toContain('🐔');
   });
+
+  test('component displays rehomed chickens distinctly', () => {
+    const rehomedChicken = [
+      {
+        id: 'I2',
+        gedcomId: '@I2@',
+        givenName: 'Clover',
+        surname: 'Wanderwing',
+        fullName: 'Clover Wanderwing',
+        gender: 'F',
+        birthDate: '20 AUG 2021',
+        deathDate: null,
+        isDeceased: false,
+        isRehomed: true,
+        rehomedDate: '2023',
+        breed: null,
+        notes: ['Rehomed to a neighboring farm.'],
+        parentFamilyId: null,
+        spouseFamilyIds: [],
+      },
+    ];
+
+    const { container } = render(
+      <FamilyTree chickens={rehomedChicken} families={[]} />
+    );
+    expect(container.textContent).toContain('🏡');
+    expect(container.textContent).toContain('Rehomed (2023)');
+    const rehomedNode = container.querySelector('.family-node-content.rehomed');
+    expect(rehomedNode).toBeInTheDocument();
+  });
 });
 
 describe('FamilyTree Chronological Layout', () => {
